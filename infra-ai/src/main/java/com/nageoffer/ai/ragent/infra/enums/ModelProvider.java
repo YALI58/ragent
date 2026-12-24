@@ -84,6 +84,11 @@ public enum ModelProvider {
     ZENMUX_ANTHROPIC("zenmux-anthropic"),
 
     /**
+     * NVIDIA NIM 托管推理（build.nvidia.com），OpenAI 兼容入口
+     */
+    NIM("nim"),
+
+    /**
      * 空实现，用于测试或占位
      */
     NOOP("noop");

@@ -75,16 +75,16 @@ public class SaTokenConfig implements WebMvcConfigurer {
                 }))
                 // 拦截所有路径
                 .addPathPatterns("/**")
-                // 排除认证相关路径和错误页面
-                .excludePathPatterns("/auth/**", "/error")
+                // 排除认证相关路径、错误页面与实验室测试台页面（页面自身免鉴权，数据操作仍需登录头）
+                .excludePathPatterns("/auth/**", "/error", "/rag/lab/console", "/rag/lab/ping")
                 .order(ORDER_LOGIN);
 
         // 注册用户上下文拦截器
         registry.addInterceptor(userContextInterceptor)
                 // 拦截所有路径
                 .addPathPatterns("/**")
-                // 排除认证相关路径和错误页面
-                .excludePathPatterns("/auth/**", "/error")
+                // 排除认证相关路径、错误页面与实验室测试台页面（页面自身免鉴权，数据操作仍需登录头）
+                .excludePathPatterns("/auth/**", "/error", "/rag/lab/console", "/rag/lab/ping")
                 .order(ORDER_USER_CONTEXT);
     }
 }

@@ -33,7 +33,7 @@ public class KeywordProperties {
 
     /**
      * 关键词检索后端类型
-     * 可选 none（关闭）/ es；none 时不注册任何关键词读写实现
+     * 可选 none（关闭）/ es / lucene；none 时不注册任何关键词读写实现
      */
     private String type = "none";
 
@@ -41,6 +41,11 @@ public class KeywordProperties {
      * Elasticsearch 配置
      */
     private Es es = new Es();
+
+    /**
+     * Lucene 零依赖后端配置（rag.keyword.type=lucene 时生效）
+     */
+    private Lucene lucene = new Lucene();
 
     /**
      * 全部知识库共用的物理索引名称
@@ -73,5 +78,19 @@ public class KeywordProperties {
          * 查询分词器
          */
         private String searchAnalyzer = "ik_smart";
+    }
+
+    @Data
+    public static class Lucene {
+
+        /**
+         * 磁盘索引目录（相对运行目录）；所有知识库共享同一份 Lucene 索引，按 collection_name 字段区分
+         */
+        private String indexDir = "./data/lucene-keyword";
+
+        /**
+         * 分词器：bigram（StandardTokenizer + CJK 二元切分，中英混合零依赖）
+         */
+        private String analyzer = "bigram";
     }
 }

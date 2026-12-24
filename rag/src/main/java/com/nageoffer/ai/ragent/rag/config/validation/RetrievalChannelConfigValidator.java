@@ -47,7 +47,7 @@ public final class RetrievalChannelConfigValidator {
      * @param channelLabel 通道中文名，用于报错
      * @param typeKey      后端类型配置键，如 rag.keyword.type
      * @param actualType   该键的实际取值，可能为空
-     * @param requiredType 装配该后端所需的取值，如 es / lightrag
+     * @param requiredType 装配该后端所需的取值（多选一，如 es / lucene），以 / 连接展示
      * @param enabledKey   通道启用配置键，如 rag.search.channels.keyword.enabled
      * @param enableHint   若选择启用该检索，除设 type 外的补充提示
      */
@@ -60,19 +60,20 @@ public final class RetrievalChannelConfigValidator {
     }
 
     /**
-     * 待校验的通道规格：新增一路检索只需在 {@link #SPECS} 里加一条
+     * 待校验的通道规格：新增一路检索只需在 {@link #SPECS} 里加一条；
+     * 同一通道有多个合法后端实现时，requiredTypes 列全（任一命中即视为已装配）
      */
     private record ChannelSpec(String label,
                                String typeKey,
-                               String requiredType,
+                               List<String> requiredTypes,
                                String enabledKey,
                                String enableHint) {
     }
 
     private static final List<ChannelSpec> SPECS = List.of(
-            new ChannelSpec("关键词检索", "rag.keyword.type", "es",
-                    "rag.search.channels.keyword.enabled", "并配置 rag.keyword.es.*"),
-            new ChannelSpec("图谱检索", "rag.graph.type", "lightrag",
+            new ChannelSpec("关键词检索", "rag.keyword.type", List.of("es", "lucene"),
+                    "rag.search.channels.keyword.enabled", "并配置 rag.keyword.es.* 或 rag.keyword.lucene.*"),
+            new ChannelSpec("图谱检索", "rag.graph.type", List.of("lightrag"),
                     "rag.search.channels.graph.enabled", "并确保 LightRAG 服务可达（rag.graph.lightrag.base-url）")
     );
 
@@ -88,13 +89,13 @@ public final class RetrievalChannelConfigValidator {
         List<Violation> violations = new ArrayList<>();
         for (ChannelSpec spec : SPECS) {
             String actualType = typeReader.apply(spec.typeKey());
-            // 后端未装配：type 缺省 / 空白 / 非所需值（大小写不敏感，与 @ConditionalOnProperty 判定对齐）
+            // 后端未装配：type 缺省 / 空白 / 不在合法取值集合内（大小写不敏感，与 @ConditionalOnProperty 判定对齐）
             boolean backendOff = actualType == null
                     || actualType.isBlank()
-                    || !actualType.trim().equalsIgnoreCase(spec.requiredType());
+                    || spec.requiredTypes().stream().noneMatch(t -> t.equalsIgnoreCase(actualType.trim()));
             if (backendOff && enabledReader.test(spec.enabledKey())) {
                 violations.add(new Violation(spec.label(), spec.typeKey(),
-                        actualType == null ? "" : actualType, spec.requiredType(),
+                        actualType == null ? "" : actualType, String.join(" / ", spec.requiredTypes()),
                         spec.enabledKey(), spec.enableHint()));
             }
         }
