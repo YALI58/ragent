@@ -1,0 +1,12 @@
+# 金标评测集：每行一条用例；# 开头为注释
+# mustContain = 期望出现在相关 chunk 正文中的锚点片段（判定与 chunkId 解耦，库重建不用改集）
+# tags: exact-code=精确词问题（关键词通道强项）  semantic=语义概括问题（向量通道强项）
+
+{"id":"qt-err-code","question":"错误码 ERR-7731-A 是什么原因导致的？","mustContain":["ERR-7731-A","量子隧穿"],"docName":"e2e-test-doc","tags":["exact-code"]}
+{"id":"qt-fix-steps","question":"量子隧穿校准偏差超标后标准复位流程怎么操作？","mustContain":["长按校准键"],"docName":"e2e-test-doc","tags":["exact-code"]}
+{"id":"qt-semantic","question":"设备在低温环境读数漂移该怎么排查？","mustContain":["液氦"],"docName":"e2e-test-doc","tags":["semantic"]}
+{"id":"http-418","question":"HTTP 418 状态码是什么意思？","mustContain":["茶壶","RFC 2324"],"docName":"doc-http","tags":["exact-code"]}
+{"id":"http-429-vs-503","question":"网关限流耗尽时应该返回 429 还是 503？两者区别是什么？","mustContain":["Retry-After","客户端流量超配"],"docName":"doc-http","tags":["semantic"]}
+{"id":"hashmap-threshold","question":"HashMap 默认负载因子和扩容阈值是多少？什么时候树化？","mustContain":["0.75","超过 12","红黑树"],"docName":"doc-hashmap","tags":["exact-code"]}
+{"id":"hashmap-jdk7-bug","question":"JDK 7 的 HashMap 并发扩容有什么致命问题？","mustContain":["成环死循环"],"docName":"doc-hashmap","tags":["semantic"]}
+{"id":"index-covering","question":"什么是覆盖索引？EXPLAIN 里怎么确认命中了？","mustContain":["回表","Using index"],"docName":"doc-index","tags":["exact-code"]}

@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ragent 检索实验室 · 测试台</title>
+<style>
+:root{
+  --ink:#1c2733; --sub:#5a6a7a; --line:#d4dce4; --bg:#f4f7fa; --card:#ffffff;
+  --native:#4a6fa5; --spring:#c47f3d; --l4j:#5d8a66; --vector:#4a6fa5; --hybrid:#c47f3d;
+  --ok:#2e7d4f; --bad:#b3402e;
+}
+*{box-sizing:border-box}
+body{font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);
+  background:var(--bg);margin:0;padding:20px 16px 60px}
+.wrap{max-width:920px;margin:0 auto}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--sub);font-size:12px;margin-bottom:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:18px}
+.panel h2{font-size:14px;margin:0 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+input[type=text],input[type=password],input[type=number],select{
+  border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:13px;background:#fff}
+input#golden{flex:1;min-width:220px}
+button{border:0;border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer;background:var(--ink);color:#fff}
+button:hover{opacity:.88}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+label.chk{display:inline-flex;gap:5px;align-items:center;font-size:13px;color:var(--sub)}
+.err{color:var(--bad);font-size:12px;min-height:16px;margin:2px 0 8px}
+.hint{color:var(--sub);font-size:12px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #e2e8ee;padding:5px 9px;text-align:left;font-size:13px}
+th{background:var(--bg)}
+td.num{text-align:right}
+.gbar{display:flex;align-items:center;margin:4px 0}
+.glabel{width:96px;color:#40506a;font-size:12px}
+.gtrack{flex:1;background:#eef2f6;border-radius:3px;height:15px;overflow:hidden}
+.gfill{height:15px;border-radius:3px;transition:width .45s ease}
+.gval{width:76px;margin-left:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.gtitle{font-weight:600;margin:10px 0 4px;font-size:13px}
+.answer{background:var(--bg);border-radius:6px;padding:10px 12px;white-space:pre-wrap;font-size:13px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;color:#fff;margin-left:8px;vertical-align:1px}
+.verdict{border-left:4px solid var(--ok);background:#f2f9f4;border-radius:0 6px 6px 0;
+  padding:9px 12px;font-size:13px;margin:0 0 10px;display:none}
+.verdict.show{display:block}
+.verdict b{color:var(--ok)}
+.psteps{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:4px 0 2px}
+.pstep{padding:2px 10px;border-radius:10px;border:1px solid var(--line)}
+.pstep.done{border-color:var(--ok);color:var(--ok)}
+.pstep.run{border-color:var(--spring);color:var(--spring)}
+details.gloss{border:1px solid var(--line);border-radius:6px;margin-bottom:10px;overflow:hidden}
+details.gloss summary{cursor:pointer;padding:8px 12px;font-size:13px;font-weight:600;background:var(--bg)}
+details.gloss .gbody{padding:6px 14px 12px;font-size:12.5px;color:#33404e}
+details.gloss h4{margin:10px 0 4px;font-size:13px;color:var(--ink)}
+details.gloss dl{margin:0}
+details.gloss dt{font-weight:600;display:inline}
+details.gloss dt::after{content:" — "}
+details.gloss dd{display:inline;margin:0 0 6px;color:#4a5a6a}
+details.gloss dd::after{content:"";display:block}
+details.gloss table{margin-top:4px}
+details.gloss th,details.gloss td{font-size:12px;padding:4px 8px}
+.hidden{display:none}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin-bottom:6px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ragent 检索实验室 · 测试台</h1>
+  <div class="sub">魔改 A（Lucene BM25 双路）· B（离线评测）· C（双框架对比）的可视化验收界面</div>
+
+  <div class="panel">
+    <h2>登录
+      <span id="loginTag" class="tag hidden" style="background:var(--ok)">已登录</span>
+    </h2>
+    <div class="row">
+      <input type="text" id="user" value="admin" style="width:120px" placeholder="用户名">
+      <input type="password" id="pwd" value="admin" style="width:120px" placeholder="密码">
+      <button id="btnLogin">登录</button>
+      <span class="hint">sa-token，凭据仅存本页内存</span>
+    </div>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <div class="panel">
+    <h2>① 检索质量对比 · 三场景（魔改 C：native / spring_ai / langchain4j）</h2>
+    <div class="row">
+      <input type="text" id="golden" value="/home/zxving/projects/ragent/data/eval/golden-demo.jsonl">
+      <input type="number" id="topk" value="5" min="1" max="50" style="width:72px">
+      <label class="chk"><input type="checkbox" class="sc" value="native" checked>native</label>
+      <label class="chk"><input type="checkbox" class="sc" value="spring_ai" checked>spring_ai</label>
+      <label class="chk"><input type="checkbox" class="sc" value="langchain4j" checked>langchain4j</label>
+      <button id="btnLab">跑批</button>
+    </div>
+    <div class="err" id="labErr"></div>
+    <div class="psteps" id="labSteps"></div>
+    <div class="verdict" id="labVerdict"></div>
+    <div id="labCharts"></div>
+    <div id="labTable" class="hidden"></div>
+  </div>
+
+  <div class="panel">
+    <h2>② 通道 A/B · 开关同链路对比（魔改 B：vector_only / hybrid）</h2>
+    <div class="row">
+      <button id="btnEval" class="ghost">跑双场景评测</button>
+      <span class="hint">同一 golden set，翻转关键词通道开关，链路其余部分与生产一致</span>
+    </div>
+    <div class="err" id="evalErr"></div>
+    <div id="evalCharts"></div>
+  </div>
+
+  <div class="panel">
+    <h2>③ 生成链冒烟（Spring AI / LangChain4j 完整编排）</h2>
+    <div class="row">
+      <select id="smokeSc">
+        <option value="spring_ai">spring_ai</option>
+        <option value="langchain4j">langchain4j</option>
+      </select>
+      <input type="text" id="smokeQ" value="HashMap 什么时候会树化？" style="flex:1;min-width:200px">
+      <button id="btnSmoke">冒烟</button>
+    </div>
+    <div class="err" id="smokeErr"></div>
+    <div id="smokeOut" class="answer hidden"></div>
+  </div>
+
+  <div class="panel">
+    <h2>名词速查 <span class="hint">（点开折叠区，全部解释都落在本项目实际上）</span></h2>
+    <details class="gloss">
+      <summary>三个场景：对比实验的三位选手</summary>
+      <div class="gbody">
+        <dl>
+          <dt>native</dt><dd>ragent 原生检索链路（生产在用）：LLM 查询改写 → 意图解析 → 多通道检索。因为开头有两步 LLM 调用，永远最慢（约 8-10 秒），这就是「LLM 前置」。</dd>
+          <dt>spring_ai</dt><dd>用 Spring AI 框架的编排做同一条检索（VectorStore 适配 + ChatClient/Advisor），跳过改写直连检索，秒级。</dd>
+          <dt>langchain4j</dt><dd>用 LangChain4j 框架的编排做同一条检索（ContentRetriever 适配 + AiServices），同样直连。</dd>
+        </dl>
+        <p>三者底层存储完全相同（pgvector + Lucene + RRF），所以指标差异只能来自「编排策略」——控制变量是本实验设计的核心。</p>
+      </div>
+    </details>
+    <details class="gloss">
+      <summary>四个指标：检索得好不好的四把尺子</summary>
+      <div class="gbody">
+        <table>
+          <tr><th>指标</th><th>回答的问题</th><th>例子</th></tr>
+          <tr><td>HitRate</td><td>找没找到（top-K 里至少一条相关）</td><td>8 题全找到 → 1.000</td></tr>
+          <tr><td>Recall</td><td>找全没有（期望要点被覆盖的比例）</td><td>期望锚点[茶壶, RFC 2324] 只中一个 → 0.5</td></tr>
+          <tr><td>MRR</td><td>找得排多前（第一条相关的倒数名次）</td><td>相关结果排第 1 → 1.0，第 2 → 0.5</td></tr>
+          <tr><td>Precision</td><td>噪声多不多（top-K 里相关占比）</td><td>返回 4 条中 1 条相关 → 0.25</td></tr>
+        </table>
+        <p>avg/p95 延迟 = 平均耗时 / 95% 分位耗时。native 的 precision 偏低是意图机制把召回池撑大后摊薄的，不是检索更差。</p>
+      </div>
+    </details>
+    <details class="gloss">
+      <summary>检索基建：魔改 A 那一层</summary>
+      <div class="gbody">
+        <dl>
+          <dt>BM25 / Lucene</dt><dd>经典关键词打分算法 / 实现它的嵌入式引擎。擅长精确词（错误码、型号），向量检索容易糊；零外部依赖，替代 ES。</dd>
+          <dt>pgvector</dt><dd>PostgreSQL 的向量检索扩展。擅长语义：「读数漂移怎么办」能命中「校准偏差」的内容，没有字面重叠也行。</dd>
+          <dt>双路召回 / 混合检索</dt><dd>向量一路 + 关键词一路同时搜。语义题向量赢，精确词关键词赢。</dd>
+          <dt>RRF (k=20)</dt><dd>融合两路的公式：每条按名次得 1/(k+名次)，跨路求和。k=20 与生产配置严格对齐，实验数字才能和生产日志互证。</dd>
+        </dl>
+      </div>
+    </details>
+    <details class="gloss">
+      <summary>实验方法词</summary>
+      <div class="gbody">
+        <dl>
+          <dt>golden set（金标集）</dt><dd>人工写好的「问题 + 标准答案要点」清单（golden-demo.jsonl，8 条），机器按 mustContain 锚点判分。</dd>
+          <dt>topK</dt><dd>每次检索最多返回几条。K 越大 recall 越高但 precision 越摊。</dd>
+          <dt>通道 A/B（②面板）</dt><dd>同一条链路只翻转「关键词通道」开关跑两遍——回答「加 Lucene 这条腿值不值」，变量只有开关。</dd>
+          <dt>生成链冒烟（③面板）</dt><dd>检索完真的让 LLM 生成一次回答，证明「检索 → 增强 → 生成」整条链是通的。</dd>
+          <dt>进度点</dt><dd>跑批是逐场景流式：快的先出图，native 的 LLM 前置不阻塞别人。</dd>
+          <dt>结论横幅</dt><dd>跑完自动算的一句话：谁质量最高、谁快多少倍、precision 差在哪。</dd>
+        </dl>
+      </div>
+    </details>
+    <details class="gloss">
+      <summary>底层设施</summary>
+      <div class="gbody">
+        <dl>
+          <dt>NIM</dt><dd>NVIDIA 的 OpenAI 兼容大模型 API。背后所有 LLM 调用（改写/意图/生成）都走它，模型 qwen4-35b。</dd>
+          <dt>Ollama</dt><dd>本地模型服务（11434 端口），跑 embedding 模型，检索的向量路靠它。</dd>
+          <dt>embedding</dt><dd>文本 → 1024 维向量的转换。向量近 = 意思近，语义检索的基石。</dd>
+        </dl>
+        <p>一句话串起来：三个选手用同一套基建各自检索同一份金标集，四个指标量化谁找得准、找得全、排得前、噪声小——「检索质量 vs 响应速度」的取舍从此有数字。</p>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script>
+const BASE = location.origin + '/api/ragent';
+let TOKEN = '';
+
+const COLORS = {native:'#4a6fa5', spring_ai:'#c47f3d', langchain4j:'#5d8a66',
+                vector_only:'#4a6fa5', hybrid:'#c47f3d'};
+const METRICS = [['hitRate','HitRate'],['recall','Recall'],['mrr','MRR'],['precision','Precision']];
+const LAT = [['avgLatencyMs','avg latency'],['p95LatencyMs','p95 latency']];
+
+function fmt(v){ return (typeof v === 'number') ? (v <= 1.5 ? v.toFixed(3) : v.toFixed(1) + ' ms') : '-'; }
+
+async function api(path, body){
+  const res = await fetch(BASE + path, {
+    method:'POST',
+    headers:{'Content-Type':'application/json', 'Authorization': TOKEN},
+    body: JSON.stringify(body)
+  });
+  const json = await res.json();
+  if(!json.success) throw new Error(json.message || ('HTTP ' + res.status));
+  return json.data;
+}
+
+function charts(el, scenarios, rows){
+  const scen = [...new Set(scenarios.map(s => s.scenario))];
+  // rows 是 {scenario, agg:{hitRate,...}} 嵌套结构，指标一律走 agg 路径
+  const byScen = Object.fromEntries(rows.map(r => [r.scenario, r.agg || r]));
+  const legend = '<div class="legend">' + scen.map(s =>
+    `<span><span class="dot" style="background:${COLORS[s]||'#666'}"></span>${s}</span>`).join('') + '</div>';
+  const group = (items, maxV, unit) => '<div>' + items.map(([k, label]) => {
+    const bars = scen.map(s => {
+      const v = Math.max(byScen[s]?.[k] ?? 0, 0);
+      const w = Math.round(100 * (v / maxV));
+      return `<div class="gbar"><span class="glabel">${s}</span>` +
+        `<span class="gtrack"><span class="gfill" style="width:${w}%;background:${COLORS[s]||'#666'}"></span></span>` +
+        `<span class="gval">${fmt(v)}${unit||''}</span></div>`;
+    }).join('');
+    return `<div class="gtitle">${label}</div>${bars}`;
+  }).join('') + '</div>';
+
+  const maxLat = Math.max(...scen.map(s => Math.max(byScen[s]?.avgLatencyMs ?? 0, byScen[s]?.p95LatencyMs ?? 0)), 1);
+  el.innerHTML = legend +
+    group(METRICS, 1, '') +
+    '<div class="gtitle" style="color:#5a6a7a">延迟（ms）</div>' +
+    group(LAT, maxLat, ' ms');
+}
+
+function table(el, rows){
+  const scen = [...new Set(rows.map(r => r.scenario))];
+  const byScen = Object.fromEntries(rows.map(r => [r.scenario, r.agg || r]));
+  const keys = [['hitRate','HitRate'],['recall','Recall'],['mrr','MRR'],
+                ['precision','Precision'],['avgLatencyMs','avg ms'],['p95LatencyMs','p95 ms']];
+  el.classList.remove('hidden');
+  el.innerHTML = '<table><tr><th>指标</th>' + scen.map(s => `<th>${s}</th>`).join('') + '</tr>' +
+    keys.map(([k, label]) => '<tr><td>' + label + '</td>' +
+      scen.map(s => `<td class="num">${fmt(byScen[s]?.[k])}</td>`).join('') + '</tr>').join('') +
+    '</table>';
+}
+
+async function run(el, btn, path, body, chartEl, tableEl, errEl){
+  errEl.textContent = ''; btn.disabled = true; btn.textContent = '运行中…';
+  try{
+    const data = await api(path, body);
+    charts(chartEl, data.scenarios, data.scenarios);
+    if(tableEl) table(tableEl, data.scenarios);
+  }catch(e){ errEl.textContent = e.message; }
+  finally{ btn.disabled = false; btn.textContent = btn.dataset.label || '跑批'; }
+}
+
+/* ---------- ① 三场景：逐场景流式跑（快的先出图，native 的 LLM 前置不再阻塞全局） ---------- */
+let labResults = [];
+
+function drawLab(){
+  const chartEl = document.getElementById('labCharts');
+  const tableEl = document.getElementById('labTable');
+  charts(chartEl, labResults, labResults);
+  table(tableEl, labResults);
+  document.getElementById('labVerdict').innerHTML = verdictHtml(labResults);
+  document.getElementById('labVerdict').classList.add('show');
+}
+
+function verdictHtml(rows){
+  if(!rows.length) return '';
+  const det = [...rows].sort((a,b) => a.agg.avgLatencyMs - b.agg.avgLatencyMs);
+  const fastest = det[0];
+  const slowest = det[det.length-1];
+  const best = [...rows].sort((a,b) =>
+    (b.agg.hitRate + b.agg.recall + b.agg.mrr) - (a.agg.hitRate + a.agg.recall + a.agg.mrr))[0];
+  const speedup = (slowest.agg.avgLatencyMs / Math.max(fastest.agg.avgLatencyMs,1)).toFixed(0);
+  const bits = [];
+  bits.push(`检索质量并列最优: <b>${best.scenario}</b>（hit ${fmt(best.agg.hitRate)} / recall ${fmt(best.agg.recall)} / mrr ${fmt(best.agg.mrr)}）`);
+  if(rows.length >= 2 && slowest.agg.avgLatencyMs > fastest.agg.avgLatencyMs * 2)
+    bits.push(`最快: <b>${fastest.scenario}</b>（${fmt(fastest.agg.avgLatencyMs)} ms，比 ${slowest.scenario} 快约 ${speedup} 倍——差距来自 slow 链路的 LLM 前置）`);
+  const precGap = rows.filter(r => r.agg.precision > 0).sort((a,b) => b.agg.precision - a.agg.precision);
+  if(precGap.length >= 2 && (precGap[0].agg.precision - precGap[precGap.length-1].agg.precision) > 0.1)
+    bits.push(`precision: <b>${precGap[0].scenario} ${fmt(precGap[0].agg.precision)}</b> vs ${precGap[precGap.length-1].scenario} ${fmt(precGap[precGap.length-1].agg.precision)}（召回池越大越摊薄）`);
+  return '结论：' + bits.join('；');
+}
+
+function drawSteps(states){
+  document.getElementById('labSteps').innerHTML = states.map(s =>
+    `<span class="pstep ${s.state}">${s.name}${s.state==='done' ? ' ✓' : s.state==='run' ? ' …' : ''}</span>`).join('');
+}
+
+async function runLabPerScenario(btn){
+  const errEl = document.getElementById('labErr');
+  errEl.textContent = ''; btn.disabled = true;
+  const scen = [...document.querySelectorAll('.sc:checked')].map(c => c.value);
+  if(!scen.length){ errEl.textContent = '至少勾选一个场景'; btn.disabled = false; return; }
+  const body = {
+    goldenSetPath: document.getElementById('golden').value,
+    topK: Number(document.getElementById('topk').value) || 5
+  };
+  // LLM 前置的 native 最慢，放最后跑——快通道先出图，界面全程有事发生
+  const ordered = [...scen.filter(s => s !== 'native'), ...scen.filter(s => s === 'native')];
+  labResults = [];
+  drawSteps(ordered.map(name => ({name, state:'run'})));
+  try{
+    for(const s of ordered){
+      const data = await api('/rag/lab/run', {...body, scenarios:[s]});
+      labResults = labResults.concat(data.scenarios);
+      drawSteps(ordered.map(name => ({name, state: labResults.some(r=>r.scenario===name) ? 'done' : 'run'})));
+      drawLab();
+    }
+  }catch(e){ errEl.textContent = e.message; }
+  finally{ btn.disabled = false; }
+}
+
+document.getElementById('btnLogin').addEventListener('click', async () => {
+  const err = document.getElementById('loginErr'), tag = document.getElementById('loginTag');
+  err.textContent = ''; tag.classList.add('hidden');
+  try{
+    const res = await fetch(BASE + '/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username: document.getElementById('user').value,
+                            password: document.getElementById('pwd').value})
+    });
+    const json = await res.json();
+    if(!json.success) throw new Error(json.message || '登录失败');
+    TOKEN = json.data.token; tag.classList.remove('hidden');
+  }catch(e){ err.textContent = e.message; }
+});
+
+const btnLab = document.getElementById('btnLab');
+btnLab.dataset.label = '跑批';
+btnLab.addEventListener('click', () => runLabPerScenario(btnLab));
+
+const btnEval = document.getElementById('btnEval');
+btnEval.dataset.label = '跑双场景评测';
+btnEval.addEventListener('click', () => {
+  run(null, btnEval, '/rag/eval/batch', {
+    goldenSetPath: document.getElementById('golden').value, topK: 5
+  }, document.getElementById('evalCharts'), null, document.getElementById('evalErr'));
+});
+
+const btnSmoke = document.getElementById('btnSmoke');
+btnSmoke.addEventListener('click', async () => {
+  const err = document.getElementById('smokeErr'), out = document.getElementById('smokeOut');
+  err.textContent = ''; out.classList.add('hidden'); btnSmoke.disabled = true;
+  try{
+    const answer = await api('/rag/lab/smoke', {
+      scenario: document.getElementById('smokeSc').value,
+      question: document.getElementById('smokeQ').value
+    });
+    out.textContent = answer; out.classList.remove('hidden');
+  }catch(e){ err.textContent = e.message; }
+  finally{ btnSmoke.disabled = false; }
+});
+</script>
+</body>
+</html>

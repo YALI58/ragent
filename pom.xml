@@ -16,6 +16,10 @@
         <java.version>17</java.version>
         <spring-boot.version>4.1.0</spring-boot.version>
         <milvus-sdk.version>2.6.6</milvus-sdk.version>
+        <lucene.version>9.12.0</lucene.version>
+        <spring-ai.version>2.1.1</spring-ai.version>
+        <openai-java.version>4.101.0</openai-java.version>
+        <langchain4j.version>1.25.0</langchain4j.version>
         <tika.version>3.2.3</tika.version>
         <hutool-all.version>5.8.37</hutool-all.version>
         <mybatis-plus.version>3.5.17</mybatis-plus.version>
@@ -225,6 +229,22 @@
                 <groupId>javax.validation</groupId>
                 <artifactId>validation-api</artifactId>
                 <version>${javax-validation-api.version}</version>
+            </dependency>
+
+            <!-- 双框架 RAG 实验室（魔改 C）：只影响 rag/lab 包，生产链路不感知 -->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j-bom</artifactId>
+                <version>${langchain4j.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -15,8 +15,8 @@ spring:
   datasource:
     driver-class-name: org.postgresql.Driver
     type: com.zaxxer.hikari.HikariDataSource
-    username: postgres
-    password: postgres
+    username: aiuser
+    password: REDACTED
     url: jdbc:postgresql://127.0.0.1:5432/ragent?client_encoding=UTF8
     hikari:
       connection-timeout: 5000
@@ -38,6 +38,10 @@ ragent:
   demo-mode: false
   eval:
     enabled: true
+  lab:
+    enabled: true
+    top-k: 5
+    report-dir: ./data/lab/reports
   input-guard:
     type: llm  # 用户输入审核：llm（standard 档，首选 qwen4）/ aliyun（AI 安全护栏，控制台只开内容合规与提示词攻击）/ jev（ZenMux Jev，模型取 ai.jev）/ none（不审）
     aliyun:
@@ -52,9 +56,10 @@ agent:
       - name: default
         url: http://localhost:9099
   chat:
-    provider: deepseek
-    model: deepseek-flash
-    reasoning-effort: max
+    provider: nim
+    model: qwen/qwen4-35b-a3b
+    # NIM 方言不认 OpenAI 的 reasoning_effort（400 Invalid request）；思考由 chat_template_kwargs/模型默认态控制
+    # reasoning-effort: max
   max-iters: 10
   max-retries: 1
   sse-timeout-ms: 900000
@@ -82,8 +87,8 @@ rag:
     asset-bucket: ragent-assets
     s3:
       endpoint: http://localhost:9000
-      access-key: rustfsadmin
-      secret-key: rustfsadmin
+      access-key: admin
+      secret-key: REDACTED
       region: us-east-1
       path-style: true
       public-url:
@@ -103,12 +108,15 @@ rag:
       min-noul: 0.4
 
   keyword:
-    type: none
+    type: lucene
     es:
       uris: http://127.0.0.1:9200
       index: rag_keyword_store
       analyzer: ik_max_word
       search-analyzer: ik_smart
+    lucene:
+      index-dir: ./data/lucene-keyword
+      analyzer: bigram
 
   graph:
     type: none
@@ -119,7 +127,7 @@ rag:
 
   default:
     collection-name: rag_default_store
-    dimension: 1536
+    dimension: 1024
     metric-type: COSINE
     sse-timeout-ms: 300000
 
@@ -173,7 +181,7 @@ rag:
       vector:
         enabled: true
       keyword:
-        enabled: false
+        enabled: true
       graph:
         enabled: false
       web-search:
@@ -267,6 +275,12 @@ ai:
       api-key: ${ZENMUX_API_KEY:}
       endpoints:
         chat: /api/anthropic/v1/messages
+    nim:
+      url: https://integrate.api.nvidia.com
+      api-key: ${NVIDIA_API_KEY:}
+      endpoints:
+        chat: /v1/chat/completions
+        embedding: /v1/embeddings
 
   jev:
     default-model: jev-stable
@@ -285,55 +299,40 @@ ai:
 
   chat:
     candidates:
-      - id: qwen-open
-        provider: bailian
-        model: qwen4-35b-a3b
-      - id: qwen-flash
-        provider: bailian
-        model: qwen3.8-flash
-      - id: qwen3-local
-        provider: ollama
-        model: qwen3:8b-fp16
-      - id: deepseek-flash
-        provider: deepseek
-        model: deepseek-flash
+      - id: qwen4-nim
+        provider: nim
+        model: qwen/qwen4-35b-a3b
         supports-thinking: true
+      - id: glm-flash-nim
+        provider: nim
+        model: z-ai/glm-5.3-flash
 
     default-tier: standard
     deep-thinking-tier: deep
 
     tiers:
       fast:
-        candidates: [ qwen-flash ]
-        timeout-ms: 5000
+        candidates: [ glm-flash-nim ]
+        timeout-ms: 15000
       standard:
-        candidates: [ qwen-open, deepseek-flash ]
+        candidates: [ qwen4-nim, glm-flash-nim ]
         timeout-ms: 120000
       deep:
-        candidates: [ deepseek-flash ]
+        candidates: [ qwen4-nim ]
         timeout-ms: 180000
 
   embedding:
-    default-model: qwen-emb-8b
+    default-model: qwen3-emb-local
     candidates:
-      - id: qwen-emb-8b
-        provider: bailian
-        model: text-embedding-v4
+      - id: qwen3-emb-local
+        provider: ollama
+        model: qwen3-embedding:0.6b
         dimension: ${rag.default.dimension}
         priority: 1
-      - id: qwen-emb-local
-        provider: ollama
-        model: qwen3-embedding:8b-fp16
-        dimension: ${rag.default.dimension}
-        priority: 2
 
   rerank:
-    default-model: qwen-rerank
+    default-model: rerank-noop
     candidates:
-      - id: qwen-rerank
-        provider: bailian
-        model: qwen3.7-text-rerank
-        priority: 1
       - id: rerank-noop
         provider: noop
         model: noop

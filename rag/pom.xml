@@ -45,6 +45,62 @@
             <artifactId>elasticsearch-java</artifactId>
         </dependency>
 
+        <!-- 关键词检索（可选）：rag.keyword.type=lucene 时的零依赖 BM25 后端，Lucene 9 适配 JDK17（Lucene 10 需 JDK21） -->
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-core</artifactId>
+            <version>${lucene.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.lucene</groupId>
+            <artifactId>lucene-analysis-common</artifactId>
+            <version>${lucene.version}</version>
+        </dependency>
+
+        <!-- 双框架 RAG 实验室（ragent.lab.enabled=true 才装配）：Spring AI 编排通道
+             只用模型模块不用 starter：starter 的 autoconfigure 会在主上下文强装配框架 bean（蓝图漂移 #3）
+             注：2.x 已移除 QuestionAnswerAdvisor，RAG 编排用 spring-ai-rag 的 RetrievalAugmentationAdvisor -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-openai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-ollama</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-client-chat</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-vector-store</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-rag</artifactId>
+        </dependency>
+        <!-- spring-ai-openai 只传 openai-java-core（接口），okhttp 客户端实现需显式引入，版本对齐 4.101.0 -->
+        <dependency>
+            <groupId>com.openai</groupId>
+            <artifactId>openai-java-client-okhttp</artifactId>
+            <version>${openai-java.version}</version>
+        </dependency>
+
+        <!-- 双框架 RAG 实验室：LangChain4j 编排通道 -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-open-ai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-ollama</artifactId>
+        </dependency>
+
         <!-- 解析 PDF / DOC / DOCX / Markdown 等 -->
         <dependency>
             <groupId>org.apache.tika</groupId>
