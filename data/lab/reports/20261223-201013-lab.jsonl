@@ -1,9 +1,0 @@
-{"scenario":"spring_ai","caseId":"qt-err-code","hit":1,"recall":1.0,"mrr":1.0,"precision":0.5,"latencyMs":134}
-{"scenario":"spring_ai","caseId":"qt-fix-steps","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":67}
-{"scenario":"spring_ai","caseId":"qt-semantic","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":33}
-{"scenario":"spring_ai","caseId":"http-418","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":61}
-{"scenario":"spring_ai","caseId":"http-429-vs-503","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":32}
-{"scenario":"spring_ai","caseId":"hashmap-threshold","hit":1,"recall":1.0,"mrr":1.0,"precision":0.5,"latencyMs":28}
-{"scenario":"spring_ai","caseId":"hashmap-jdk7-bug","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":43}
-{"scenario":"spring_ai","caseId":"index-covering","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":19}
-{"scenario":"spring_ai","summary":true,"cases":8,"hitRate":1.0,"recall":1.0,"mrr":1.0,"precision":0.875,"avgLatencyMs":52.125,"p95LatencyMs":134.0,"topK":5}

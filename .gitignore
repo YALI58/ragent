@@ -54,3 +54,10 @@ docs/temp
 frontend/*.tsbuildinfo
 frontend/vite.config.js
 frontend/vite.config.d.ts
+
+# 运行产物与本地环境（不入库）
+logs/
+data/lab/reports/
+data/eval/reports/
+tests/e2e/node_modules/
+*.log

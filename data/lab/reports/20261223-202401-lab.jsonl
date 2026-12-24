@@ -1,9 +1,0 @@
-{"scenario":"langchain4j","caseId":"qt-err-code","hit":1,"recall":1.0,"mrr":1.0,"precision":0.5,"latencyMs":26}
-{"scenario":"langchain4j","caseId":"qt-fix-steps","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":35}
-{"scenario":"langchain4j","caseId":"qt-semantic","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":32}
-{"scenario":"langchain4j","caseId":"http-418","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":25}
-{"scenario":"langchain4j","caseId":"http-429-vs-503","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":83}
-{"scenario":"langchain4j","caseId":"hashmap-threshold","hit":1,"recall":1.0,"mrr":1.0,"precision":0.5,"latencyMs":26}
-{"scenario":"langchain4j","caseId":"hashmap-jdk7-bug","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":102}
-{"scenario":"langchain4j","caseId":"index-covering","hit":1,"recall":1.0,"mrr":1.0,"precision":1.0,"latencyMs":22}
-{"scenario":"langchain4j","summary":true,"cases":8,"hitRate":1.0,"recall":1.0,"mrr":1.0,"precision":0.875,"avgLatencyMs":43.875,"p95LatencyMs":102.0,"topK":5}

@@ -1,9 +1,0 @@
-{"scenario":"native","caseId":"qt-err-code","hit":1,"recall":1.0,"mrr":1.0,"precision":0.25,"latencyMs":11653}
-{"scenario":"native","caseId":"qt-fix-steps","hit":1,"recall":1.0,"mrr":1.0,"precision":0.25,"latencyMs":6292}
-{"scenario":"native","caseId":"qt-semantic","hit":1,"recall":1.0,"mrr":1.0,"precision":0.25,"latencyMs":5626}
-{"scenario":"native","caseId":"http-418","hit":1,"recall":1.0,"mrr":1.0,"precision":0.25,"latencyMs":6010}
-{"scenario":"native","caseId":"http-429-vs-503","hit":1,"recall":1.0,"mrr":1.0,"precision":0.25,"latencyMs":15172}
-{"scenario":"native","caseId":"hashmap-threshold","hit":1,"recall":1.0,"mrr":1.0,"precision":0.25,"latencyMs":15137}
-{"scenario":"native","caseId":"hashmap-jdk7-bug","hit":1,"recall":1.0,"mrr":1.0,"precision":0.25,"latencyMs":100}
-{"scenario":"native","caseId":"index-covering","hit":1,"recall":1.0,"mrr":1.0,"precision":0.25,"latencyMs":76}
-{"scenario":"native","summary":true,"cases":8,"hitRate":1.0,"recall":1.0,"mrr":1.0,"precision":0.25,"avgLatencyMs":7508.25,"p95LatencyMs":15172.0,"topK":5}
